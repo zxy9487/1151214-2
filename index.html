@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="riso">
+  <title>圖書資訊檢索與數位資源大冒險 — 五關互動學習挑戰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Riso) */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      /* Ink */
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      /* Rules */
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      /* Accents */
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      /* Fonts (Non-Latin TC paired with Riso voices) */
+      --font-headline: 'Noto Sans TC', 'Archivo', sans-serif;
+      --font-body: 'Noto Sans TC', 'Work Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Space Mono', monospace;
+      --font-mono: 'Space Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --ink-border-thin: 1px solid var(--outline-variant);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* Semantic tokens */
+      --positive: #15803d;
+      --positive-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --error-bg: #fee2e2;
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.35;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .stamp-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .stamp-magenta {
+      background: var(--surface-container-low);
+      color: var(--tertiary);
+      border: var(--ink-border);
+    }
+
+    .stamp-positive {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .highlight-flood {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      font-weight: 700;
+      border-radius: var(--rounded);
+    }
+
+    /* Ink blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block-blue {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-lg);
+    }
+
+    .ink-block-yellow {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-lg);
+    }
+
+    .ink-well {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .btn-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-yellow:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--secondary);
+      background: var(--surface-container);
+    }
+
+    .btn-blue {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--secondary);
+    }
+
+    /* Header & Progress Dashboard */
+    .hero-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .hero-lede {
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+
+    .utility-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .hud-stat {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--offset-sm);
+    }
+
+    .hud-stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .hud-stat-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .hud-progress-wrap {
+      grid-column: 1 / -1;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* 5-Stage Map Dock */
+    .stage-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .stage-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      min-height: 142px;
+      cursor: pointer;
+      box-shadow: var(--offset-sm);
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .stage-card:hover:not(:disabled) {
+      transform: translate(-1px, -2px);
+      box-shadow: var(--offset-pink);
+    }
+
+    .stage-card.is-active {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-pink);
+      outline: 2px solid var(--outline);
+      outline-offset: -4px;
+    }
+
+    .stage-card.is-passed {
+      background: var(--surface-container-low);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .stage-card.is-locked {
+      background: var(--surface-container);
+      opacity: 0.72;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .stage-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .stage-card-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      color: var(--on-surface);
+    }
+
+    .stage-card-sub {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    .stage-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--tertiary);
+      padding-top: var(--space-xs);
+      border-top: var(--ink-border-thin);
+    }
+
+    /* Active Workspace */
+    .stage-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .stage-intro-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--ink-border);
+    }
+
+    .briefing-box {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+
+    .briefing-badge {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-weight: 800;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .task-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .task-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-sm);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .task-card.task-done {
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .task-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .task-prompt {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    /* Interactive Chips & Options */
+    .chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .word-chip:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+
+    .word-chip.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .option-btn.is-chosen {
+      background: var(--primary-container);
+      box-shadow: 3px 3px 0 var(--outline);
+    }
+
+    .option-btn.is-correct {
+      background: var(--positive-bg);
+      color: var(--positive);
+      box-shadow: 3px 3px 0 var(--positive);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Form Controls with visible labels */
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .input-box, .select-box {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+    }
+
+    .select-box {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    /* Feedback Banners */
+    .feedback-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .feedback-banner.is-success {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .feedback-banner.is-error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .feedback-banner.is-info {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Stage 2 Search Simulator */
+    .serp-box {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .serp-count {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .serp-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .serp-item {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .serp-item-title {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .serp-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Stage 3 Visual Cards */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .mystery-frame {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .svg-stage {
+      width: 100%;
+      min-height: 150px;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+    }
+
+    /* Stage 4 Matching Rows */
+    .match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    /* Stage 5 CCL & Call Number */
+    .ccl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .ccl-pill {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: 0.85rem;
+    }
+
+    .ccl-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+      display: block;
+    }
+
+    .spine-label {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--offset-sm);
+    }
+
+    .spine-token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .spine-token-tag {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+    }
+
+    /* Stage Footer / Unlock CTA */
+    .stage-unlock-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--primary-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-lg);
+    }
+
+    .certificate-card {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .source-footer {
+      border-top: var(--ink-border);
+      padding-top: var(--space-md);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Container queries for task internals */
+    .task-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 900px) {
+      .hero-panel {
+        grid-template-columns: 1fr;
+      }
+      .stage-map {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .stage-map {
+        grid-template-columns: 1fr;
+      }
+      .hud-grid {
+        grid-template-columns: 1fr;
+      }
+      .ink-block, .ink-block-blue, .ink-block-yellow, .task-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Hero + Progress Tracker HUD -->
+    <header class="ink-block hero-panel">
+      <div>
+        <div class="hero-meta-row">
+          <span class="stamp">LIBRARY QUEST 01–05</span>
+          <span class="stamp stamp-yellow" id="rank-badge">見習小館員</span>
+        </div>
+        <h1 class="misregister">圖書資訊檢索與數位資源大冒險</h1>
+        <p class="hero-lede">
+          從「關鍵字提煉」到「中圖法索書號」，透過五道實戰模擬關卡，練就精準找資料、善用搜尋工具、辨識創用授權與判讀書標密碼的資訊素養！
+        </p>
+        <div class="utility-bar">
+          <button type="button" class="btn btn-outline" id="btn-teacher-mode" onclick="toggleTeacherMode()">
+            <i data-lucide="unlock"></i>
+            <span id="teacher-mode-label">教師模式：依序解鎖</span>
+          </button>
+          <button type="button" class="btn btn-outline" id="btn-reset-progress" onclick="handleResetProgress(this)">
+            <i data-lucide="rotate-ccw"></i>
+            <span>重設闖關進度</span>
+          </button>
+          <button type="button" class="btn btn-yellow" id="btn-export-report" onclick="exportQuestReport()">
+            <i data-lucide="download"></i>
+            <span>匯出學習紀錄</span>
+          </button>
+        </div>
+        <div id="utility-status" class="hidden" style="margin-top: var(--space-sm);"></div>
+      </div>
+
+      <div class="hud-grid" aria-label="闖關進度追蹤儀表板">
+        <div class="hud-stat">
+          <span class="hud-stat-label">總累積積分</span>
+          <span class="hud-stat-value" id="hud-score">0 / 500</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-stat-label">已通關關卡</span>
+          <span class="hud-stat-value" id="hud-cleared">0 / 5</span>
+        </div>
+        <div class="hud-progress-wrap">
+          <div class="progress-header">
+            <span>整體冒險完成度</span>
+            <span id="hud-percent" style="font-family: var(--font-mono);">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progressbar">
+            <div class="progress-fill" id="hud-progress-fill"></div>
+          </div>
+          <div id="hud-next-hint" style="margin-top: var(--space-xs); font-size: 0.85rem; color: var(--on-surface-variant);">
+            完成第 1 關所有任務即可解鎖第 2 關！
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5-Stage Interactive Map Selector -->
+    <nav aria-label="五關闖關地圖" class="stage-map" id="stage-map"></nav>
+
+    <!-- Grand Certificate Banner (visible when all 5 stages cleared) -->
+    <section id="grand-certificate" class="certificate-card hidden" aria-live="polite"></section>
+
+    <!-- Active Stage Workspace -->
+    <main id="stage-workspace" class="ink-block-blue stage-workspace" aria-live="polite"></main>
+
+    <!-- Plain-text Source Attribution -->
+    <footer class="source-footer">
+      <span><strong>內容來源：</strong>L2-2-1 認識圖書館提供的媒體資源與服務、L2-2-2 善用基本的資訊檢索技能、輔仁大學圖資系《主題分析》講義（中圖法原理、作者號與索書號取號原則）、國家圖書館《中文圖書分類法》編目園地</span>
+      <span style="font-family: var(--font-mono);">圖書資訊素養五關學習系統</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. Curriculum Data & Stage Definitions (Grounded in Source Documents)
+    // =========================================================================
+    const STAGES_META = [
+      {
+        id: 1,
+        code: `STAGE 01`,
+        title: `關鍵字解密`,
+        shortSub: `濃縮關鍵字與同義詞替換`,
+        briefing: `關鍵字就像開啟資訊大門的「鑰匙」！遇到長句提問時，要濃縮成簡短關鍵詞、將上位詞具體化（例如：鞋子 → 慢跑鞋），並善用同義詞或加上地名消除歧義。`
+      },
+      {
+        id: 2,
+        code: `STAGE 02`,
+        title: `搜尋大作戰`,
+        shortSub: `多重關鍵字與時間／地區篩選`,
+        briefing: `Google 等搜尋引擎是網路搜捕手。輸入「兩個以上關鍵字」時中間要空一格，結果會更精準；再利用「工具」篩選台灣、中文與發布時間，就能快速撈到最新資訊！`
+      },
+      {
+        id: 3,
+        code: `STAGE 03`,
+        title: `以圖搜圖與創用授權`,
+        shortSub: `圖像搜尋與合理使用規範`,
+        briefing: `看到不知名的古蹟或鳥類時，可用「以圖搜圖」找答案；搜圖做報告時，別忘了透過「使用權限」找出允許再利用的圖片，並判斷資料正確性、不侵權且標註來源！`
+      },
+      {
+        id: 4,
+        code: `STAGE 04`,
+        title: `數位寶庫探索`,
+        shortSub: `電子書平台與視聽多媒體資料庫`,
+        briefing: `圖書館不只有紙本圖書！還包含數位閱讀區與討論室等「空間設備」、電子書與 AR/VR「電子資源」、CD/DVD「視聽媒體」、地圖桌遊「立體資源」及海報閃示卡「靜畫資料」。`
+      },
+      {
+        id: 5,
+        code: `STAGE 05`,
+        title: `索書號與中圖法挑戰`,
+        shortSub: `中圖法十大類與索書號結構`,
+        briefing: `臺灣多數圖書館採用《中文圖書分類法》十大類（000總類～900藝術類），並將主題分類號結合首尾五筆作者號與區分號組成「索書號」，讓每本書都有專屬座位！`
+      }
+    ];
+
+    const SERP_DATABASE = [
+      {
+        id: `r1`,
+        title: `淡水區每日天氣預報與氣象觀測 — 中央氣象署`,
+        region: `tw`,
+        lang: `zh`,
+        time: `week`,
+        keywords: [`淡水`],
+        snippet: `新北市淡水區今日氣溫 19–25°C，東北季風增強，降雨機率 20%。`
+      },
+      {
+        id: `r2`,
+        title: `淡水老街必吃阿給、魚丸湯十大美食推薦`,
+        region: `tw`,
+        lang: `zh`,
+        time: `year`,
+        keywords: [`淡水`],
+        snippet: `來到淡水怎能錯過在地小吃？精選淡水捷運站步行可達的人氣名店。`
+      },
+      {
+        id: `r3`,
+        title: `淡水紅毛城與滬尾礮台歷史沿革導覽（2021年檔案）`,
+        region: `tw`,
+        lang: `zh`,
+        time: `year`,
+        keywords: [`淡水`, `古蹟`],
+        snippet: `淡水紅毛城建於 17 世紀，見證荷蘭、西班牙、明鄭與清領時期的歷史變遷。`
+      },
+      {
+        id: `r4`,
+        title: `【本週限定】淡水古蹟博物館假日走讀與夜間點燈活動開跑`,
+        region: `tw`,
+        lang: `zh`,
+        time: `week`,
+        keywords: [`淡水`, `古蹟`],
+        snippet: `3天前發布：本週末於淡水紅毛城與小白宮舉辦「走讀家鄉古蹟」親子導覽活動，免費報名參加。`
+      },
+      {
+        id: `r5`,
+        title: `Tamsui Heritage Sites & Fort San Domingo Travel Guide`,
+        region: `global`,
+        lang: `en`,
+        time: `week`,
+        keywords: [`淡水`, `古蹟`],
+        snippet: `Posted 2 days ago: Explore historic forts and riverside architecture in Tamsui, New Taipei City.`
+      }
+    ];
+
+    const IMAGE_CATALOG = [
+      {
+        id: `img1`,
+        title: `紅毛城紅磚拱廊攝影`,
+        license: `reusable`,
+        licenseText: `創用 CC・允許再利用（需標示來源）`,
+        sourceCredit: `攝影者：林小圖 / CC BY 4.0`,
+        theme: `fort`
+      },
+      {
+        id: `img2`,
+        title: `淡水夕照與古蹟商拍圖庫`,
+        license: `copyright`,
+        licenseText: `商業圖庫版權所有・未經授權禁止使用`,
+        sourceCredit: `商業圖庫付費素材`,
+        theme: `sunset`
+      },
+      {
+        id: `img3`,
+        title: `小白宮白色迴廊建築照`,
+        license: `reusable`,
+        licenseText: `創用 CC・允許再利用（需標示來源）`,
+        sourceCredit: `攝影者：文化小志工 / CC BY-NC`,
+        theme: `arch`
+      },
+      {
+        id: `img4`,
+        title: `滬尾礮台空拍付費授權圖`,
+        license: `copyright`,
+        licenseText: `權利保留・禁止複製改作與轉載`,
+        sourceCredit: `個人攝影師版權聲明`,
+        theme: `aerial`
+      }
+    ];
+
+    const MEDIA_ITEMS = [
+      { id: `m1`, label: `電子書、電子報紙、線上資料庫與 AR／VR 擴增實境書籍`, answer: `電子資源`, hint: `需要藉由電腦、平板及網路連線查詢與閱讀。` },
+      { id: `m2`, label: `CD、VCD、DVD 聲音與影像學習教材光碟`, answer: `視聽媒體`, hint: `適合年紀小識字量不足或想學習外語的讀者。` },
+      { id: `m3`, label: `平面與立體地圖、地球儀、桌遊與益智玩具`, answer: `立體資源`, hint: `融合遊戲概念，讓親子、銀髮與身障者享受學習樂趣。` },
+      { id: `m4`, label: `圖畫、掛圖、海報與閃示卡（Flashcards）`, answer: `靜畫資料`, hint: `屬於「非放映型靜畫資料」。` },
+      { id: `m5`, label: `數位閱讀區、主題書展區、討論室與展演區`, answer: `空間設備`, hint: `圖書館提供給讀者使用的多元實體學習空間與設施。` },
+      { id: `m6`, label: `一般圖書、各類期刊雜誌與報紙`, answer: `紙本資源`, hint: `最經典的實體印刷閱讀資源，提供最新訊息與知識。` }
+    ];
+
+    const MEDIA_CATEGORIES = [`空間設備`, `紙本資源`, `電子資源`, `視聽媒體`, `立體資源`, `靜畫資料`];
+
+    const CCL_CLASSES = [
+      { code: `000`, name: `總類`, rhyme: `0呀0 林林總總是總類`, desc: `特藏、圖資學、百科全書、期刊` },
+      { code: `100`, name: `哲學類`, rhyme: `1呀1 一思一想是哲學`, desc: `思想、邏輯、心理學、倫理學` },
+      { code: `200`, name: `宗教類`, rhyme: `2呀2 神佛信仰是宗教`, desc: `宗教學、佛教、各國神話信仰` },
+      { code: `300`, name: `科學類`, rhyme: `3呀3 數學自然真科學`, desc: `數學、理化、生物、動植物學` },
+      { code: `400`, name: `應用科學類`, rhyme: `4呀4 發明創造是應用`, desc: `醫學、農業、工程、家政、商學` },
+      { code: `500`, name: `社會科學類`, rhyme: `5呀5 我交朋友是社會`, desc: `教育、經濟、社會、政治、法律` },
+      { code: `600-700`, name: `史地類`, rhyme: `6呀6六朝古都在中國；7呀7七大奇景世界遊`, desc: `中國史地、世界史地、傳記考古` },
+      { code: `800`, name: `語言文學類`, rhyme: `8呀8 才高八斗是文學`, desc: `語文、詩詞散文、小說、兒童文學` },
+      { code: `900`, name: `藝術類`, rhyme: `9呀9 音樂藝術最長久`, desc: `音樂、建築、繪畫、攝影、戲劇` }
+    ];
+
+    const CCL_BOOKS = [
+      { id: `b1`, title: `《中華兒童百科全書》`, clue: `涵蓋各學科知識的普通百科全書（040）`, answer: `000` },
+      { id: `b2`, title: `《給青少年的心理學入門》`, clue: `探討情緒思考與心理學原理（170）`, answer: `100` },
+      { id: `b3`, title: `《臺灣常見鳥類與植物圖鑑》`, clue: `自然生物科學、動物學與植物學（360–380）`, answer: `300` },
+      { id: `b4`, title: `《居家醫學與健康保健手冊》`, clue: `醫學與實用科技應用知識（410）`, answer: `400` },
+      { id: `b5`, title: `《臺灣古蹟與世界奇景巡禮》`, clue: `台灣與世界歷史地理探索`, answer: `600-700` }
+    ];
+
+    const CALL_NUMBER_PARTS = [
+      { token: `R`, label: `特藏號`, desc: `標示參考書（R）、微縮資料（M）等特殊館藏類別` },
+      { token: `569.833`, label: `分類號`, desc: `依《中文圖書分類法》編訂，三位數後加小數點` },
+      { token: `8654`, label: `作者號`, desc: `依著者時代與首尾五筆／四角號碼取碼` },
+      { token: `:2-4`, label: `區分號`, desc: `冒號（:2）區分同號不同作者；槓號（-4）區分同作者不同作品` },
+      { token: `2006 v.8 c.2`, label: `年代/冊次/部次號`, desc: `標註版次年代（2006）、卷冊（v.8）與複本（c.2）` }
+    ];
+
+    // =========================================================================
+    // 2. Application State & Persistence via notebookAppApi
+    // =========================================================================
+    function createInitialState() {
+      return {
+        activeStage: 1,
+        unlockedStage: 1,
+        teacherMode: false,
+        stages: {
+          1: { tasks: { t1: false, t2: false, t3: false }, scores: { t1: 0, t2: 0, t3: 0 }, attempts: {}, passed: false },
+          2: { tasks: { t1: false, t2: false, t3: false }, scores: { t1: 0, t2: 0, t3: 0 }, attempts: {}, passed: false },
+          3: { tasks: { t1: false, t2: false, t3: false }, scores: { t1: 0, t2: 0, t3: 0 }, attempts: {}, passed: false },
+          4: { tasks: { t1: false, t2: false, t3: false }, scores: { t1: 0, t2: 0, t3: 0 }, attempts: {}, passed: false },
+          5: { tasks: { t1: false, t2: false, t3: false }, scores: { t1: 0, t2: 0, t3: 0 }, attempts: {}, passed: false }
+        },
+        inputs: {
+          s1_t1_chips: [],
+          s1_t2_a: ``,
+          s1_t2_b: ``,
+          s1_t3_chips: [],
+          s1_t3_strategy: ``,
+          s2_query: `淡水`,
+          s2_lucky_clicked: false,
+          s2_t1_ans: ``,
+          s2_filter_region: `all`,
+          s2_filter_lang: `all`,
+          s2_filter_time: `all`,
+          s2_t3_ans: ``,
+          s3_scanned_fort: false,
+          s3_scanned_bird: false,
+          s3_fort_choice: ``,
+          s3_bird_choice: ``,
+          s3_img_license: `all`,
+          s3_t2_ans: ``,
+          s3_q1: ``,
+          s3_q2: ``,
+          s3_q3: ``,
+          s4_match: {},
+          s4_q1: ``,
+          s4_q2: ``,
+          s4_still_picks: [],
+          s5_ccl_open: true,
+          s5_books: {},
+          s5_call: {},
+          s5_author_code: ``,
+          s5_work_sep: ``
+        }
+      };
+    }
+
+    let appState = createInitialState();
+    let feedbackMap = {}; // ephemeral inline feedback per task key (e.g. '1_t1')
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silently degrade if host shim unavailable
+      }
+    }
+
+    function mergeSavedState(saved) {
+      const fresh = createInitialState();
+      if (!saved || typeof saved !== `object`) return fresh;
+      fresh.activeStage = Number(saved.activeStage) || 1;
+      fresh.unlockedStage = Number(saved.unlockedStage) || 1;
+      fresh.teacherMode = Boolean(saved.teacherMode);
+      if (saved.stages) {
+        for (let i = 1; i <= 5; i++) {
+          if (saved.stages[i]) {
+            fresh.stages[i].tasks = Object.assign({}, fresh.stages[i].tasks, saved.stages[i].tasks || {});
+            fresh.stages[i].scores = Object.assign({}, fresh.stages[i].scores, saved.stages[i].scores || {});
+            fresh.stages[i].attempts = Object.assign({}, saved.stages[i].attempts || {});
+            fresh.stages[i].passed = Boolean(saved.stages[i].passed);
+          }
+        }
+      }
+      if (saved.inputs && typeof saved.inputs === `object`) {
+        fresh.inputs = Object.assign({}, fresh.inputs, saved.inputs);
+      }
+      return fresh;
+    }
+
+    // =========================================================================
+    // 3. Scoring, Stage Unlocking & HUD Calculation
+    // =========================================================================
+    function getTotalScore() {
+      let sum = 0;
+      for (let i = 1; i <= 5; i++) {
+        const s = appState.stages[i].scores;
+        sum += (s.t1 || 0) + (s.t2 || 0) + (s.t3 || 0);
+      }
+      return sum;
+    }
+
+    function getClearedCount() {
+      let count = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (appState.stages[i].passed) count++;
+      }
+      return count;
+    }
+
+    function getRankLabel(cleared, score) {
+      if (cleared >= 5 && score >= 450) return `傳奇圖資大偵探`;
+      if (cleared >= 5) return `全能資訊探險家`;
+      if (cleared >= 4) return `中圖法編目達人`;
+      if (cleared >= 3) return `數位寶庫領航員`;
+      if (cleared >= 2) return `精準檢索獵人`;
+      if (cleared >= 1) return `關鍵字解碼學徒`;
+      return `見習小館員`;
+    }
+
+    function completeTask(stageNum, taskKey, fullPoints, feedbackText) {
+      const stageObj = appState.stages[stageNum];
+      const alreadyDone = stageObj.tasks[taskKey];
+      const prevFails = stageObj.attempts[taskKey] || 0;
+      if (!alreadyDone) {
+        const earned = prevFails === 0 ? fullPoints : Math.max(20, fullPoints - 8);
+        stageObj.scores[taskKey] = earned;
+        stageObj.tasks[taskKey] = true;
+      }
+      const allDone = stageObj.tasks.t1 && stageObj.tasks.t2 && stageObj.tasks.t3;
+      let justUnlocked = false;
+      if (allDone && !stageObj.passed) {
+        stageObj.passed = true;
+        if (stageNum < 5 && appState.unlockedStage < stageNum + 1) {
+          appState.unlockedStage = stageNum + 1;
+          justUnlocked = true;
+        }
+      }
+      feedbackMap[`${stageNum}_${taskKey}`] = {
+        type: `success`,
+        text: justUnlocked
+          ? `${feedbackText} 太棒了！你已通過第 ${stageNum} 關所有挑戰，成功解鎖第 ${stageNum + 1} 關！`
+          : feedbackText
+      };
+      persistState();
+      renderAll();
+    }
+
+    function recordWrongAttempt(stageNum, taskKey, hintText) {
+      const stageObj = appState.stages[stageNum];
+      stageObj.attempts[taskKey] = (stageObj.attempts[taskKey] || 0) + 1;
+      feedbackMap[`${stageNum}_${taskKey}`] = {
+        type: `error`,
+        text: hintText
+      };
+      persistState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 4. Global Header Actions (Stage Switching, Teacher Mode, Reset, Export)
+    // =========================================================================
+    function selectStage(stageId) {
+      const isAccessible = appState.teacherMode || stageId <= appState.unlockedStage;
+      if (!isAccessible) return;
+      appState.activeStage = stageId;
+      persistState();
+      renderAll();
+      const ws = document.getElementById(`stage-workspace`);
+      if (ws) ws.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function toggleTeacherMode() {
+      appState.teacherMode = !appState.teacherMode;
+      const statusEl = document.getElementById(`utility-status`);
+      if (statusEl) {
+        statusEl.className = `feedback-banner is-info`;
+        statusEl.textContent = appState.teacherMode
+          ? `已開啟「教師演示模式」：全部五道關卡已暫時解鎖，可自由切換檢視。`
+          : `已恢復「標準闖關模式」：將依您的實際通關進度鎖定未挑戰關卡。`;
+        if (!appState.teacherMode && appState.activeStage > appState.unlockedStage) {
+          appState.activeStage = appState.unlockedStage;
+        }
+      }
+      persistState();
+      renderAll();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `再點一次確認重設`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `重設闖關進度`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `重設闖關進度`;
+      appState = createInitialState();
+      feedbackMap = {};
+      const statusEl = document.getElementById(`utility-status`);
+      if (statusEl) {
+        statusEl.className = `feedback-banner is-info`;
+        statusEl.textContent = `闖關進度已重設，歡迎從第 1 關重新展開冒險！`;
+      }
+      persistState();
+      renderAll();
+    }
+
+    function exportQuestReport() {
+      const score = getTotalScore();
+      const cleared = getClearedCount();
+      const rank = getRankLabel(cleared, score);
+      const lines = [
+        `==================================================`,
+        `圖書資訊檢索與數位資源大冒險 — 個人學習闖關紀錄`,
+        `==================================================`,
+        `稱號等級：${rank}`,
+        `總累積積分：${score} / 500 分`,
+        `完成關卡數：${cleared} / 5 關`,
+        ``,
+        `各關卡詳細成果：`
+      ];
+      STAGES_META.forEach((meta) => {
+        const st = appState.stages[meta.id];
+        const stageScore = (st.scores.t1 || 0) + (st.scores.t2 || 0) + (st.scores.t3 || 0);
+        const statusText = st.passed ? `已通關` : (meta.id <= appState.unlockedStage ? `進行中` : `未解鎖`);
+        lines.push(`- ${meta.code} ${meta.title}｜狀態：${statusText}｜得分：${stageScore}/100 分`);
+      });
+      lines.push(``);
+      lines.push(`核心檢索口訣備忘：`);
+      lines.push(`1. 關鍵字濃縮：去蕪存菁、具體化詞彙、替換同義詞、加地名消歧義。`);
+      lines.push(`2. 多重關鍵字：詞彙間加「空格」，並搭配時間／地區／語言工具篩選。`);
+      lines.push(`3. 圖像與授權：善用以圖搜圖；選用允許再利用圖片並務必標註來源。`);
+      lines.push(`4. 圖書館資源：空間設備、紙本、電子資源、視聽媒體、立體資源、靜畫資料。`);
+      lines.push(`5. 中圖法十大類：0總類 1哲學 2宗教 3科學 4應用 5社會 6-7史地 8語文 9藝術。`);
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `library-quest-report.txt`
+        });
+      }
+      const statusEl = document.getElementById(`utility-status`);
+      if (statusEl) {
+        statusEl.className = `feedback-banner is-success`;
+        statusEl.textContent = `已匯出學習紀錄（library-quest-report.txt）！`;
+      }
+    }
+
+    // =========================================================================
+    // 5. Render HUD, Stage Map, Certificate & Active Stage
+    // =========================================================================
+    function renderHUD() {
+      const score = getTotalScore();
+      const cleared = getClearedCount();
+      const pct = Math.round((cleared / 5) * 100);
+      const rank = getRankLabel(cleared, score);
+
+      const elScore = document.getElementById(`hud-score`);
+      const elCleared = document.getElementById(`hud-cleared`);
+      const elPct = document.getElementById(`hud-percent`);
+      const elFill = document.getElementById(`hud-progress-fill`);
+      const elBar = document.getElementById(`hud-progressbar`);
+      const elRank = document.getElementById(`rank-badge`);
+      const elHint = document.getElementById(`hud-next-hint`);
+      const elTeacherLabel = document.getElementById(`teacher-mode-label`);
+
+      if (elScore) elScore.textContent = `${score} / 500`;
+      if (elCleared) elCleared.textContent = `${cleared} / 5`;
+      if (elPct) elPct.textContent = `${pct}%`;
+      if (elFill) elFill.style.width = `${pct}%`;
+      if (elBar) elBar.setAttribute(`aria-valuenow`, String(pct));
+      if (elRank) elRank.textContent = rank;
+      if (elTeacherLabel) {
+        elTeacherLabel.textContent = appState.teacherMode ? `教師模式：全部解鎖中` : `教師模式：依序解鎖`;
+      }
+      if (elHint) {
+        if (cleared === 5) {
+          elHint.textContent = `恭喜完成全部五道關卡！你已掌握圖書資訊檢索與編目分類的核心能力！`;
+        } else {
+          elHint.textContent = `目前解鎖至第 ${appState.unlockedStage} 關——完成第 ${appState.activeStage} 關所有任務可繼續推進進度！`;
+        }
+      }
+    }
+
+    function renderStageMap() {
+      const container = document.getElementById(`stage-map`);
+      if (!container) return;
+      container.innerHTML = STAGES_META.map((meta) => {
+        const st = appState.stages[meta.id];
+        const unlocked = appState.teacherMode || meta.id <= appState.unlockedStage;
+        const isActive = appState.activeStage === meta.id;
+        const stageScore = (st.scores.t1 || 0) + (st.scores.t2 || 0) + (st.scores.t3 || 0);
+        const doneTasks = [st.tasks.t1, st.tasks.t2, st.tasks.t3].filter(Boolean).length;
+
+        let statusBadge = `<span class="stamp">進行中</span>`;
+        let iconName = `play-circle`;
+        if (!unlocked) {
+          statusBadge = `<span class="stamp stamp-magenta">未解鎖</span>`;
+          iconName = `lock`;
+        } else if (st.passed) {
+          statusBadge = `<span class="stamp stamp-positive">已通關</span>`;
+          iconName = `check-circle-2`;
+        } else if (isActive) {
+          statusBadge = `<span class="stamp stamp-yellow">挑戰中</span>`;
+        }
+
+        const cls = [
+          `stage-card`,
+          isActive ? `is-active` : ``,
+          st.passed ? `is-passed` : ``,
+          !unlocked ? `is-locked` : ``
+        ].filter(Boolean).join(` `);
+
+        return `
+          <button
+            type="button"
+            class="${cls}"
+            ${!unlocked ? `disabled aria-disabled="true"` : ``}
+            onclick="selectStage(${meta.id})"
+          >
+            <div>
+              <div class="stage-card-top">
+                <span style="font-family: var(--font-mono); font-weight: 700; font-size: 0.78rem;">${meta.code}</span>
+                ${statusBadge}
+              </div>
+              <div class="stage-card-title" style="margin-top: var(--space-xs);">${meta.title}</div>
+              <div class="stage-card-sub" style="margin-top: var(--space-xs);">${meta.shortSub}</div>
+            </div>
+            <div class="stage-card-foot">
+              <span style="display:inline-flex; align-items:center; gap: 4px;">
+                <i data-lucide="${iconName}" style="width:15px;height:15px;"></i>
+                ${doneTasks}/3 任務
+              </span>
+              <span>${stageScore} 分</span>
+            </div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderCertificate() {
+      const el = document.getElementById(`grand-certificate`);
+      if (!el) return;
+      if (getClearedCount() < 5) {
+        el.classList.add(`hidden`);
+        return;
+      }
+      el.classList.remove(`hidden`);
+      const score = getTotalScore();
+      const rank = getRankLabel(5, score);
+      el.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+          <div>
+            <span class="stamp stamp-positive">ALL STAGES CLEARED</span>
+            <h2 class="section-title" style="margin-top: var(--space-xs);">榮譽通關證書：${rank}</h2>
+            <p style="margin: var(--space-xs) 0 0 0;">
+              你已成功挑戰五道關卡，獲得 <strong>${score} / 500</strong> 分！不論是關鍵字提煉、搜尋篩選、以圖搜圖與創用授權，或是認識圖書館多媒體資源與《中文圖書分類法》索書號，你都已得心應手。
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="exportQuestReport()">
+            <i data-lucide="award"></i>
+            <span>下載我的學習證書紀錄</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFeedbackBox(stageNum, taskKey) {
+      const fb = feedbackMap[`${stageNum}_${taskKey}`];
+      const st = appState.stages[stageNum];
+      if (!fb && st.tasks[taskKey]) {
+        return `
+          <div class="feedback-banner is-success">
+            <i data-lucide="check-circle-2" style="width:20px;height:20px;flex-shrink:0;"></i>
+            <span>本任務已完成！已獲得 <strong>${st.scores[taskKey]}</strong> 分。</span>
+          </div>
+        `;
+      }
+      if (!fb) return ``;
+      const cls = fb.type === `success` ? `is-success` : (fb.type === `error` ? `is-error` : `is-info`);
+      const icon = fb.type === `success` ? `check-circle-2` : (fb.type === `error` ? `alert-circle` : `info`);
+      return `
+        <div class="feedback-banner ${cls}" role="status">
+          <i data-lucide="${icon}" style="width:20px;height:20px;flex-shrink:0;"></i>
+          <span>${fb.text}</span>
+        </div>
+      `;
+    }
+
+    function renderStageUnlockFooter(stageNum) {
+      const st = appState.stages[stageNum];
+      if (!st.passed) return ``;
+      if (stageNum < 5) {
+        return `
+          <div class="stage-unlock-banner">
+            <div>
+              <strong style="font-size: 1.05rem;">第 ${stageNum} 關過關達成！第 ${stageNum + 1} 關已解鎖</strong>
+              <div style="font-size: 0.9rem; margin-top: var(--space-xs);">繼續前往下一關卡，累積更多資訊檢索實戰經驗。</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="selectStage(${stageNum + 1})">
+              <span>前往第 ${stageNum + 1} 關：${STAGES_META[stageNum].title}</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="stage-unlock-banner">
+          <div>
+            <strong style="font-size: 1.05rem;">最終關卡制霸！全部 5 道關卡已通關</strong>
+            <div style="font-size: 0.9rem; margin-top: var(--space-xs);">你可以匯出學習紀錄，或隨時點選上方地圖重溫各關互動練習。</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="exportQuestReport()">
+            <i data-lucide="download"></i>
+            <span>匯出完整闖關紀錄</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById(`stage-workspace`);
+      if (!ws) return;
+      const meta = STAGES_META.find((m) => m.id === appState.activeStage) || STAGES_META[0];
+      const st = appState.stages[meta.id];
+      const stageScore = (st.scores.t1 || 0) + (st.scores.t2 || 0) + (st.scores.t3 || 0);
+
+      let bodyHtml = ``;
+      if (meta.id === 1) bodyHtml = renderStage1();
+      if (meta.id === 2) bodyHtml = renderStage2();
+      if (meta.id === 3) bodyHtml = renderStage3();
+      if (meta.id === 4) bodyHtml = renderStage4();
+      if (meta.id === 5) bodyHtml = renderStage5();
+
+      ws.innerHTML = `
+        <div class="stage-intro-bar">
+          <div>
+            <div class="hero-meta-row">
+              <span class="stamp">${meta.code}</span>
+              <span class="stamp stamp-magenta">本關得分 ${stageScore} / 100</span>
+              ${st.passed ? `<span class="stamp stamp-positive">已通關</span>` : ``}
+            </div>
+            <h2 class="section-title">${meta.title}</h2>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;">
+            完成 3 項任務即可解鎖下一關
+          </div>
+        </div>
+
+        <div class="briefing-box">
+          <span class="briefing-badge">關主提示</span>
+          <p style="margin: 0; max-width: 72ch;">${meta.briefing}</p>
+        </div>
+
+        <div class="task-list">
+          ${bodyHtml}
+        </div>
+
+        ${renderStageUnlockFooter(meta.id)}
+      `;
+    }
+
+    // =========================================================================
+    // 6. Stage 1: 關鍵字解密
+    // =========================================================================
+    function renderStage1() {
+      const st = appState.stages[1];
+      const inp = appState.inputs;
+
+      // Task 1.1: Word chip selection for stray cat rescue
+      const t1Chips = [`我在回家的路上`, `無助的牠`, `貓`, `流浪`, `流浪貓`, `動物協會`];
+      const t1ChipsHtml = t1Chips.map((chip) => {
+        const active = inp.s1_t1_chips.includes(chip);
+        return `
+          <button type="button" class="word-chip ${active ? `is-selected` : ``}" onclick="toggleS1Chip('${chip}')">
+            <span>${chip}</span>
+          </button>
+        `;
+      }).join(``);
+
+      // Task 1.2: Specificity ladder (running shoes & funny story)
+      const shoeOpts = [`鞋子`, `運動鞋`, `慢跑鞋`];
+      const storyOpts = [`故事`, `長篇小說`, `趣味故事`];
+
+      // Task 1.3: Disambiguation + No-result fallback
+      const t3Chips = [`公館`, `台北`, `苗栗`, `捷運`, `百貨公司`];
+      const t3ChipsHtml = t3Chips.map((chip) => {
+        const active = inp.s1_t3_chips.includes(chip);
+        return `
+          <button type="button" class="word-chip ${active ? `is-selected` : ``}" onclick="toggleS1T3Chip('${chip}')">
+            <span>${chip}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const s1Strategies = [
+        { id: `a`, label: `把長問題原封不動整段複製貼進搜尋欄` },
+        { id: `b`, label: `將長句濃縮為短語，擴大聯想改換同義詞或參考他人用詞` },
+        { id: `c`, label: `不管關鍵字對不對，直接按「好手氣」碰運氣` }
+      ];
+
+      return `
+        <article class="task-card ${st.tasks.t1 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 1-1｜長句濃縮術（34 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t1 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            情境：<strong>「我在回家的路上看到一隻受傷的流浪貓，想幫助無助的牠，該怎麼處理？」</strong><br>
+            請刪除多餘敘述，點選出 <span class="highlight-flood">2 個最精準的關鍵字</span> 來尋找救援機構！
+          </p>
+          <div class="chip-pool" aria-label="關鍵字詞卡選擇區">${t1ChipsHtml}</div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage1Task1()">
+              <i data-lucide="key-round"></i>
+              <span>驗證關鍵字鑰匙（已選 ${inp.s1_t1_chips.length} 個）</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(1, `t1`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t2 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 1-2｜詞彙精準升級（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t2 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">請為以下兩個生活任務，選出範圍最明確、最不會搜出無關資料的關鍵詞：</p>
+          <div class="ink-well" style="display:grid; gap:var(--space-md);">
+            <div>
+              <div class="field-label" style="margin-bottom:var(--space-xs);">A. 我想買一雙適合跑步的鞋子，關鍵詞要寫……</div>
+              <div class="chip-pool">
+                ${shoeOpts.map((o) => `
+                  <button type="button" class="word-chip ${inp.s1_t2_a === o ? `is-selected` : ``}" onclick="setS1T2('a', '${o}')">${o}</button>
+                `).join(``)}
+              </div>
+            </div>
+            <div>
+              <div class="field-label" style="margin-bottom:var(--space-xs);">B. 我要準備一個有趣的故事分享給同學聽，關鍵詞要寫……</div>
+              <div class="chip-pool">
+                ${storyOpts.map((o) => `
+                  <button type="button" class="word-chip ${inp.s1_t2_b === o ? `is-selected` : ``}" onclick="setS1T2('b', '${o}')">${o}</button>
+                `).join(``)}
+              </div>
+            </div>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage1Task2()">
+              <i data-lucide="check"></i>
+              <span>送出詞彙判斷</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(1, `t2`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t3 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 1-3｜地名消歧義與找不到資料對策（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t3 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            台灣有苗栗「公館」也有台北「公館」！你要搭捷運到<strong>台北的公館</strong>，請點選 <span class="highlight-flood">3 個詞彙</span> 組成精準關鍵字，並回答「找不到資料怎麼辦」：
+          </p>
+          <div class="chip-pool">${t3ChipsHtml}</div>
+          <div class="option-grid">
+            ${s1Strategies.map((s) => `
+              <button type="button" class="option-btn ${inp.s1_t3_strategy === s.id ? `is-chosen` : ``}" onclick="setS1T3Strategy('${s.id}')">
+                <span>${s.label}</span>
+              </button>
+            `).join(``)}
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage1Task3()">
+              <i data-lucide="sparkles"></i>
+              <span>解密檢索策略</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(1, `t3`)}
+        </article>
+      `;
+    }
+
+    function toggleS1Chip(chip) {
+      const list = appState.inputs.s1_t1_chips;
+      const idx = list.indexOf(chip);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(chip);
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage1Task1() {
+      const sel = appState.inputs.s1_t1_chips;
+      if (sel.length !== 2) {
+        recordWrongAttempt(1, `t1`, `請剛好選擇 2 個關鍵字詞卡再驗證喔！目前選了 ${sel.length} 個。`);
+        return;
+      }
+      if (sel.includes(`流浪貓`) && sel.includes(`動物協會`)) {
+        completeTask(1, `t1`, 34, `完全正確！「流浪貓 動物協會」既點出救援對象，又指向協助單位；單搜「貓」太廣泛，「流浪」則容易搜到無關主題。`);
+      } else if (sel.includes(`我在回家的路上`) || sel.includes(`無助的牠`)) {
+        recordWrongAttempt(1, `t1`, `「我在回家的路上」、「無助的牠」屬於情緒與口語敘述，對搜尋引擎沒有幫助，請試著濃縮成動物種類與協助單位！`);
+      } else {
+        recordWrongAttempt(1, `t1`, `「貓」範圍太廣、「流浪」容易偏題，請改選更具體的「流浪貓」與協助救援的「動物協會」！`);
+      }
+    }
+
+    function setS1T2(which, val) {
+      if (which === `a`) appState.inputs.s1_t2_a = val;
+      else appState.inputs.s1_t2_b = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage1Task2() {
+      const a = appState.inputs.s1_t2_a;
+      const b = appState.inputs.s1_t2_b;
+      if (!a || !b) {
+        recordWrongAttempt(1, `t2`, `請先為 A、B 兩個情境各選擇一個關鍵詞！`);
+        return;
+      }
+      if (a === `慢跑鞋` && b === `趣味故事`) {
+        completeTask(1, `t2`, 33, `精準命中！「慢跑鞋」比「鞋子、運動鞋」更符合跑步需求；「趣味故事」則比籠統的「故事」更快找到適合分享的篇目。`);
+      } else {
+        recordWrongAttempt(1, `t2`, `再想一想：哪一個詞彙最能直接對應「跑步專用鞋」與「有趣的分享故事」？`);
+      }
+    }
+
+    function setS1T3Strategy(val) {
+      appState.inputs.s1_t3_strategy = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage1Task3() {
+      const chips = appState.inputs.s1_t3_chips;
+      const strat = appState.inputs.s1_t3_strategy;
+      const okChips = chips.length === 3 && chips.includes(`公館`) && chips.includes(`台北`) && chips.includes(`捷運`);
+      if (!okChips) {
+        recordWrongAttempt(1, `t3`, `請選出「台北」、「公館」、「捷運」這 3 個詞彙，才能避開苗栗公館並找到捷運資訊！`);
+        return;
+      }
+      if (strat !== `b`) {
+        recordWrongAttempt(1, `t3`, `當搜尋找不到資料時，應該「將長句濃縮成短語，並擴大聯想替換同義詞」！`);
+        return;
+      }
+      completeTask(1, `t3`, 33, `解鎖成功！加上「台北」與「捷運」能消除地名重複的歧義；遇上資料太少時，善用濃縮短語與同義詞替換就能突破卡關。`);
+    }
+
+    function toggleS1T3Chip(chip) {
+      const list = appState.inputs.s1_t3_chips;
+      const idx = list.indexOf(chip);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(chip);
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 7. Stage 2: 搜尋大作戰
+    // =========================================================================
+    function getFilteredSerp(queryStr, region, lang, time) {
+      const terms = queryStr.trim().split(/\s+/).filter(Boolean);
+      return SERP_DATABASE.filter((item) => {
+        const matchTerms = terms.length === 0 || terms.every((t) => item.keywords.includes(t) || item.title.includes(t));
+        const matchReg = region === `all` || item.region === region;
+        const matchLang = lang === `all` || item.lang === lang;
+        const matchTime = time === `all` || item.time === time;
+        return matchTerms && matchReg && matchLang && matchTime;
+      });
+    }
+
+    function renderStage2() {
+      const st = appState.stages[2];
+      const inp = appState.inputs;
+      const q = inp.s2_query || ``;
+      const serp1Results = getFilteredSerp(q, `all`, `all`, `all`);
+
+      // Estimated simulated total hits
+      let simTotal = `約 18,500,000 筆結果`;
+      if (q.trim() === `淡水 古蹟`) simTotal = `約 428,000 筆精準古蹟結果（範圍大幅縮小！）`;
+      else if (q.trim() === `淡水古蹟`) simTotal = `約 95,000 筆結果（未加空格，可能漏掉分開出現的頁面）`;
+      else if (serp1Results.length === 0) simTotal = `0 筆結果（請試著輸入「淡水 古蹟」，兩詞中間記得空一格）`;
+
+      const serp2Results = getFilteredSerp(`淡水 古蹟`, inp.s2_filter_region, inp.s2_filter_lang, inp.s2_filter_time);
+
+      const t1Choices = [
+        { id: `space`, label: `多重關鍵字之間要「空一格」（如：淡水 古蹟），能排除天氣美食、結果更精準` },
+        { id: `lucky`, label: `「好手氣」按鈕會幫你同時打開前 10 個搜尋結果頁面` },
+        { id: `single`, label: `單一關鍵字「淡水」一定比多重關鍵字更快找到紅毛城古蹟` }
+      ];
+
+      const t3Choices = [
+        { id: `a`, label: `只輸入「星」，再用時間篩選過去 1 小時` },
+        { id: `b`, label: `輸入多重關鍵字「星座 故事」或「獵戶座 神話」，並依語言「繁體中文」篩選` },
+        { id: `c`, label: `輸入一整段作文「今天自然課老師在黑板上介紹了很多星星」` }
+      ];
+
+      return `
+        <article class="task-card ${st.tasks.t1 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 2-1｜模擬搜尋引擎：單一 vs 多重關鍵字（34 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t1 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            社會課校外教學要去「淡水」看古蹟。請先點擊下方預設鈕比較<strong>「淡水」</strong>與<strong>「淡水 古蹟」</strong>的差異（也可體驗「好手氣」按鈕），再選出正確觀念：
+          </p>
+
+          <div class="serp-box">
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); align-items:end;">
+              <div class="field-group" style="flex: 1 1 260px;">
+                <label class="field-label" for="s2-query-input">模擬 Google 關鍵字欄位（兩個關鍵字中間請空一格）</label>
+                <input id="s2-query-input" type="text" class="input-box" value="${q.replace(/"/g, '&quot;').replace(/</g, '&lt;')}" oninput="updateS2Query(this.value)">
+              </div>
+              <div class="utility-bar">
+                <button type="button" class="btn btn-blue" onclick="setS2Preset('淡水')">單一：淡水</button>
+                <button type="button" class="btn btn-yellow" onclick="setS2Preset('淡水 古蹟')">多重：淡水 古蹟</button>
+                <button type="button" class="btn btn-outline" onclick="triggerLuckyDemo()">好手氣</button>
+              </div>
+            </div>
+            ${inp.s2_lucky_clicked ? `
+              <div class="feedback-banner is-info">
+                <i data-lucide="zap" style="width:18px;height:18px;flex-shrink:0;"></i>
+                <span>「好手氣」功能演示：按下後會跳過結果清單，直接帶你進入搜尋結果第一名的網站！</span>
+              </div>
+            ` : ``}
+            <div class="serp-count">${simTotal}</div>
+            <div class="serp-list">
+              ${serp1Results.slice(0, 3).map((r) => `
+                <div class="serp-item">
+                  <div class="serp-item-title">${r.title}</div>
+                  <div style="font-size:0.88rem;">${r.snippet}</div>
+                </div>
+              `).join(``)}
+            </div>
+          </div>
+
+          <div class="option-grid">
+            ${t1Choices.map((c) => `
+              <button type="button" class="option-btn ${inp.s2_t1_ans === c.id ? `is-chosen` : ``}" onclick="setS2T1Ans('${c.id}')">
+                <span>${c.label}</span>
+              </button>
+            `).join(``)}
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage2Task1()">
+              <i data-lucide="search"></i>
+              <span>驗證搜尋觀念</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(2, `t1`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t2 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 2-2｜搜尋「工具」濾鏡實戰（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t2 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            任務目標：查詢「淡水 古蹟」的<strong>最新活動</strong>！請操作下方「搜尋工具」的三個下拉選單，篩選出 <span class="highlight-flood">台灣 / 繁體中文 / 過去 1 週</span> 發布的活動訊息：
+          </p>
+
+          <div class="serp-box">
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="s2-reg">工具 1：國家／地區</label>
+                <select id="s2-reg" class="select-box" onchange="setS2Filter('region', this.value)">
+                  <option value="all" ${inp.s2_filter_region === `all` ? `selected` : ``}>不限地區</option>
+                  <option value="tw" ${inp.s2_filter_region === `tw` ? `selected` : ``}>台灣</option>
+                  <option value="global" ${inp.s2_filter_region === `global` ? `selected` : ``}>其他國家</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="s2-lang">工具 2：網頁語言</label>
+                <select id="s2-lang" class="select-box" onchange="setS2Filter('lang', this.value)">
+                  <option value="all" ${inp.s2_filter_lang === `all` ? `selected` : ``}>不限語言</option>
+                  <option value="zh" ${inp.s2_filter_lang === `zh` ? `selected` : ``}>繁體中文</option>
+                  <option value="en" ${inp.s2_filter_lang === `en` ? `selected` : ``}>英文</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="s2-time">工具 3：發布時間</label>
+                <select id="s2-time" class="select-box" onchange="setS2Filter('time', this.value)">
+                  <option value="all" ${inp.s2_filter_time === `all` ? `selected` : ``}>不限時間</option>
+                  <option value="week" ${inp.s2_filter_time === `week` ? `selected` : ``}>過去 1 週</option>
+                  <option value="year" ${inp.s2_filter_time === `year` ? `selected` : ``}>過去數年舊資料</option>
+                </select>
+              </div>
+            </div>
+            <div class="serp-count">目前篩選後顯示：${serp2Results.length} 筆結果</div>
+            <div class="serp-list">
+              ${serp2Results.map((r) => `
+                <div class="serp-item">
+                  <div class="serp-item-meta">
+                    <span class="stamp stamp-yellow">${r.region === `tw` ? `台灣` : `國際`}</span>
+                    <span class="stamp stamp-magenta">${r.lang === `zh` ? `繁體中文` : `英文`}</span>
+                    <span class="stamp">${r.time === `week` ? `過去 1 週` : `2021 舊檔`}</span>
+                  </div>
+                  <div class="serp-item-title">${r.title}</div>
+                  <div style="font-size:0.88rem;">${r.snippet}</div>
+                </div>
+              `).join(``)}
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage2Task2()">
+              <i data-lucide="sliders-horizontal"></i>
+              <span>鎖定最新活動並送出驗證</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(2, `t2`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t3 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 2-3｜小試一下：星座故事檢索（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t3 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">自然課老師介紹了許多星座，請你查詢一個星座的神話故事，下列哪一組搜尋策略最有效率？</p>
+          <div class="option-grid">
+            ${t3Choices.map((c) => `
+              <button type="button" class="option-btn ${inp.s2_t3_ans === c.id ? `is-chosen` : ``}" onclick="setS2T3Ans('${c.id}')">
+                <span>${c.label}</span>
+              </button>
+            `).join(``)}
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage2Task3()">
+              <i data-lucide="check-circle"></i>
+              <span>確認搜尋策略</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(2, `t3`)}
+        </article>
+      `;
+    }
+
+    function updateS2Query(val) {
+      appState.inputs.s2_query = val;
+      persistState();
+      renderWorkspace();
+      const inputEl = document.getElementById(`s2-query-input`);
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.setSelectionRange(val.length, val.length);
+      }
+      refreshIcons();
+    }
+
+    function setS2Preset(val) {
+      appState.inputs.s2_query = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function triggerLuckyDemo() {
+      appState.inputs.s2_lucky_clicked = true;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function setS2T1Ans(id) {
+      appState.inputs.s2_t1_ans = id;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage2Task1() {
+      if (appState.inputs.s2_query.trim() !== `淡水 古蹟`) {
+        recordWrongAttempt(2, `t1`, `請先試著在上方模擬搜尋欄輸入或點選「淡水 古蹟」（中間空一格），實際觀察結果縮小後的差異！`);
+        return;
+      }
+      if (appState.inputs.s2_t1_ans !== `space`) {
+        recordWrongAttempt(2, `t1`, `再觀察一次：「好手氣」只會帶到第 1 名網站；單一關鍵字「淡水」則過於龐雜，正確的是多詞中間空一格！`);
+        return;
+      }
+      completeTask(2, `t1`, 34, `答對了！使用「淡水 古蹟」（中間空一格）能讓搜尋引擎同時比對兩個條件，大幅提升精準度！`);
+    }
+
+    function setS2Filter(key, val) {
+      if (key === `region`) appState.inputs.s2_filter_region = val;
+      if (key === `lang`) appState.inputs.s2_filter_lang = val;
+      if (key === `time`) appState.inputs.s2_filter_time = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage2Task2() {
+      const inp = appState.inputs;
+      if (inp.s2_filter_region === `tw` && inp.s2_filter_lang === `zh` && inp.s2_filter_time === `week`) {
+        completeTask(2, `t2`, 33, `精準篩選成功！透過「台灣／繁體中文／過去 1 週」三個工具濾鏡，立刻過濾掉舊檔案與外語頁面，找到本週最新古蹟導覽活動！`);
+      } else {
+        recordWrongAttempt(2, `t2`, `目前的篩選條件還沒鎖定單一活動喔！請確認已將工具設定為「台灣」、「繁體中文」、「過去 1 週」。`);
+      }
+    }
+
+    function setS2T3Ans(id) {
+      appState.inputs.s2_t3_ans = id;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage2Task3() {
+      if (appState.inputs.s2_t3_ans === `b`) {
+        completeTask(2, `t3`, 33, `太棒了！運用「星座 故事」或「獵戶座 神話」的多重關鍵字組合加上語言篩選，正是資訊檢索的黃金步驟！`);
+      } else {
+        recordWrongAttempt(2, `t3`, `單字「星」範圍過大，整段口語長句則會干擾比對；請選擇「多重關鍵字＋工具篩選」的做法！`);
+      }
+    }
+
+    // =========================================================================
+    // 8. Stage 3: 以圖搜圖與創用授權
+    // =========================================================================
+    function getFortSvg() {
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130" width="220" height="120" aria-hidden="true">
+          <rect x="0" y="0" width="240" height="130" rx="8" fill="var(--surface-container-high)"/>
+          <path d="M0 105 Q60 95 120 103 T240 100 L240 130 L0 130 Z" fill="var(--primary)" opacity="0.22"/>
+          <rect x="45" y="42" width="150" height="63" fill="var(--data-4)" stroke="var(--outline)" stroke-width="2.5"/>
+          <rect x="38" y="34" width="164" height="10" fill="var(--outline)"/>
+          <path d="M62 105 L62 75 A14 14 0 0 1 90 75 L90 105 Z" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <path d="M106 105 L106 75 A14 14 0 0 1 134 75 L134 105 Z" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <path d="M150 105 L150 75 A14 14 0 0 1 178 75 L178 105 Z" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <line x1="120" y1="34" x2="120" y2="12" stroke="var(--outline)" stroke-width="2.5"/>
+          <polygon points="120,12 146,19 120,26" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"/>
+        </svg>
+      `;
+    }
+
+    function getBirdSvg() {
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130" width="220" height="120" aria-hidden="true">
+          <rect x="0" y="0" width="240" height="130" rx="8" fill="var(--surface-container-high)"/>
+          <line x1="25" y1="98" x2="215" y2="86" stroke="var(--outline)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M135 72 L205 112 L190 116 L122 80 Z" fill="var(--primary)" stroke="var(--outline)" stroke-width="2"/>
+          <ellipse cx="115" cy="64" rx="32" ry="20" transform="rotate(-15 115 64)" fill="var(--primary)" stroke="var(--outline)" stroke-width="2.5"/>
+          <circle cx="88" cy="44" r="14" fill="var(--outline)"/>
+          <polygon points="75,42 58,47 76,51" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="84" cy="42" r="2.5" fill="var(--primary-container)"/>
+          <path d="M108 58 Q125 50 138 66" fill="none" stroke="var(--surface-container-low)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function getThumbSvg(theme) {
+      if (theme === `fort`) return getFortSvg();
+      if (theme === `arch`) {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="180" height="90" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="100" rx="6" fill="var(--surface-container-low)"/>
+            <rect x="25" y="30" width="150" height="55" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+            <path d="M40 85 L40 52 A12 12 0 0 1 64 52 L64 85 Z" fill="var(--primary)" opacity="0.25" stroke="var(--outline)" stroke-width="2"/>
+            <path d="M88 85 L88 52 A12 12 0 0 1 112 52 L112 85 Z" fill="var(--primary)" opacity="0.25" stroke="var(--outline)" stroke-width="2"/>
+            <path d="M136 85 L136 52 A12 12 0 0 1 160 52 L160 85 Z" fill="var(--primary)" opacity="0.25" stroke="var(--outline)" stroke-width="2"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="180" height="90" aria-hidden="true">
+          <rect x="0" y="0" width="200" height="100" rx="6" fill="var(--surface-container)"/>
+          <circle cx="100" cy="46" r="24" fill="var(--secondary)" opacity="0.45" stroke="var(--outline)" stroke-width="2"/>
+          <path d="M20 82 L75 50 L125 78 L165 44 L190 82 Z" fill="var(--outline)" opacity="0.2"/>
+          <text x="100" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--outline)">LOCKED / WATERMARK</text>
+        </svg>
+      `;
+    }
+
+    function renderStage3() {
+      const st = appState.stages[3];
+      const inp = appState.inputs;
+      const filteredImgs = IMAGE_CATALOG.filter((img) => inp.s3_img_license === `all` || img.license === inp.s3_img_license);
+
+      return `
+        <article class="task-card ${st.tasks.t1 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 3-1｜以圖搜圖偵探社（34 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t1 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            當你手邊只有一張照片、不知道名稱時，可以用「以圖搜圖」找答案！請依序點擊兩張神祕圖卡的<strong>「啟動以圖搜圖」</strong>，並選出正確名稱：
+          </p>
+
+          <div class="visual-grid">
+            <div class="mystery-frame">
+              <div class="field-label">線索圖 A：紅磚拱廊古蹟</div>
+              <div class="svg-stage">${getFortSvg()}</div>
+              <button type="button" class="btn btn-yellow" onclick="scanMysteryImage('fort')">
+                <i data-lucide="scan-search"></i>
+                <span>${inp.s3_scanned_fort ? `已比對特徵 ✓` : `啟動以圖搜圖`}</span>
+              </button>
+              ${inp.s3_scanned_fort ? `
+                <div class="field-group">
+                  <label class="field-label" for="s3-fort-sel">視覺比對結果：這是哪座古蹟？</label>
+                  <select id="s3-fort-sel" class="select-box" onchange="setS3Choice('fort', this.value)">
+                    <option value="">-- 請選擇比對名稱 --</option>
+                    <option value="紅毛城" ${inp.s3_fort_choice === `紅毛城` ? `selected` : ``}>淡水紅毛城（特徵相似度 98%）</option>
+                    <option value="台北101" ${inp.s3_fort_choice === `台北101` ? `selected` : ``}>台北 101 大樓（特徵相似度 4%）</option>
+                    <option value="赤崁樓" ${inp.s3_fort_choice === `赤崁樓` ? `selected` : ``}>台南赤崁樓（特徵相似度 31%）</option>
+                  </select>
+                </div>
+              ` : ``}
+            </div>
+
+            <div class="mystery-frame">
+              <div class="field-label">線索圖 B：神祕長尾藍鳥</div>
+              <div class="svg-stage">${getBirdSvg()}</div>
+              <button type="button" class="btn btn-yellow" onclick="scanMysteryImage('bird')">
+                <i data-lucide="scan-search"></i>
+                <span>${inp.s3_scanned_bird ? `已比對特徵 ✓` : `啟動以圖搜圖`}</span>
+              </button>
+              ${inp.s3_scanned_bird ? `
+                <div class="field-group">
+                  <label class="field-label" for="s3-bird-sel">視覺比對結果：這是哪一種鳥？</label>
+                  <select id="s3-bird-sel" class="select-box" onchange="setS3Choice('bird', this.value)">
+                    <option value="">-- 請選擇比對名稱 --</option>
+                    <option value="麻雀" ${inp.s3_bird_choice === `麻雀` ? `selected` : ``}>都市麻雀（特徵相似度 12%）</option>
+                    <option value="臺灣藍鵲" ${inp.s3_bird_choice === `臺灣藍鵲` ? `selected` : ``}>臺灣藍鵲（特徵相似度 96%）</option>
+                    <option value="企鵝" ${inp.s3_bird_choice === `企鵝` ? `selected` : ``}>皇帝企鵝（特徵相似度 2%）</option>
+                  </select>
+                </div>
+              ` : ``}
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage3Task1()">
+              <i data-lucide="check"></i>
+              <span>提交以圖搜圖結果</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(3, `t1`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t2 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 3-2｜圖片使用權限篩選實戰（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t2 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            你要把淡水古蹟照片放進課堂報告裡，但網路圖片多半有版權！請先利用「使用權限」工具篩選出 <span class="highlight-flood">允許再利用</span> 的圖片，再回答引用時必須遵守的步驟：
+          </p>
+          <div class="serp-box">
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="s3-license-filter">圖片搜尋工具：使用權限</label>
+                <select id="s3-license-filter" class="select-box" onchange="setS3LicenseFilter(this.value)">
+                  <option value="all" ${inp.s3_img_license === `all` ? `selected` : ``}>全部圖片（含版權圖庫）</option>
+                  <option value="reusable" ${inp.s3_img_license === `reusable` ? `selected` : ``}>標示為允許再利用（創用 CC）</option>
+                </select>
+              </div>
+              <div class="serp-count">目前圖庫結果：${filteredImgs.length} 張</div>
+            </div>
+            <div class="visual-grid">
+              ${filteredImgs.map((img) => `
+                <div class="serp-item">
+                  <div class="svg-stage" style="min-height:95px; margin-bottom:var(--space-xs);">${getThumbSvg(img.theme)}</div>
+                  <div style="font-weight:800;">${img.title}</div>
+                  <div style="font-size:0.8rem; margin-top:2px;">
+                    <span class="stamp ${img.license === `reusable` ? `stamp-positive` : `stamp-magenta`}">${img.licenseText}</span>
+                  </div>
+                  <div style="font-size:0.78rem; color:var(--on-surface-variant); margin-top:4px;">${img.sourceCredit}</div>
+                </div>
+              `).join(``)}
+            </div>
+          </div>
+
+          <div class="option-grid">
+            <button type="button" class="option-btn ${inp.s3_t2_ans === `cite` ? `is-chosen` : ``}" onclick="setS3T2Ans('cite')">
+              <span>篩選「允許再利用」後，只要依規定標示資料來源，就能放心使用</span>
+            </button>
+            <button type="button" class="option-btn ${inp.s3_t2_ans === `free` ? `is-chosen` : ``}" onclick="setS3T2Ans('free')">
+              <span>只要圖片沒有浮水印，就算標示版權所有也可以隨意複製販賣</span>
+            </button>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage3Task2()">
+              <i data-lucide="shield-check"></i>
+              <span>驗證授權觀念</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(3, `t2`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t3 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 3-3｜資訊倫理與合理使用法官（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t3 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">找到資料後還有最後三道把關！請為下列情境選出正確判斷：</p>
+          <div class="ink-well" style="display:grid; gap:var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="s3-q1">1. 在網路上搜尋到的文章與數據，是否一定 100% 正確？</label>
+              <select id="s3-q1" class="select-box" onchange="setS3Ethics('q1', this.value)">
+                <option value="">-- 請選擇判斷 --</option>
+                <option value="yes" ${inp.s3_q1 === `yes` ? `selected` : ``}>是的，只要 Google 第一頁出現就一定正確</option>
+                <option value="verify" ${inp.s3_q1 === `verify` ? `selected` : ``}>不是，網路資料僅供參考，仍須判斷內容是否正確</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s3-q2">2. 把他人有版權的圖片下載後，改作或印製出來販售，這樣可以嗎？</label>
+              <select id="s3-q2" class="select-box" onchange="setS3Ethics('q2', this.value)">
+                <option value="">-- 請選擇判斷 --</option>
+                <option value="illegal" ${inp.s3_q2 === `illegal` ? `selected` : ``}>絕對不行！這屬於散布、複製、改作與販賣等侵權行為</option>
+                <option value="ok" ${inp.s3_q2 === `ok` ? `selected` : ``}>沒關係，只要改一點點顏色就不算侵權</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s3-q3">3. 在學校報告中引用別人的文字或授權圖片時，一定要做什麼？</label>
+              <select id="s3-q3" class="select-box" onchange="setS3Ethics('q3', this.value)">
+                <option value="">-- 請選擇判斷 --</option>
+                <option value="credit" ${inp.s3_q3 === `credit` ? `selected` : ``}>確認對方是否有授權，並清楚標註資料來源</option>
+                <option value="hide" ${inp.s3_q3 === `hide` ? `selected` : ``}>把出處刪掉，看起來比較像自己寫的</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage3Task3()">
+              <i data-lucide="scale"></i>
+              <span>裁決資訊倫理</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(3, `t3`)}
+        </article>
+      `;
+    }
+
+    function scanMysteryImage(which) {
+      if (which === `fort`) appState.inputs.s3_scanned_fort = true;
+      if (which === `bird`) appState.inputs.s3_scanned_bird = true;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function setS3Choice(which, val) {
+      if (which === `fort`) appState.inputs.s3_fort_choice = val;
+      if (which === `bird`) appState.inputs.s3_bird_choice = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage3Task1() {
+      const inp = appState.inputs;
+      if (!inp.s3_scanned_fort || !inp.s3_scanned_bird) {
+        recordWrongAttempt(3, `t1`, `請先分別點擊兩張圖卡上的「啟動以圖搜圖」按鈕進行特徵比對！`);
+        return;
+      }
+      if (inp.s3_fort_choice === `紅毛城` && inp.s3_bird_choice === `臺灣藍鵲`) {
+        completeTask(3, `t1`, 34, `偵探眼力滿分！透過「以圖搜圖」，即使一開始不知道名稱，也能迅速查出建築在「淡水紅毛城」以及鳥類是「臺灣藍鵲」！`);
+      } else {
+        recordWrongAttempt(3, `t1`, `比對結果不正確喔！請參考圖卡呈現的特徵與相似度提示重新選擇。`);
+      }
+    }
+
+    function setS3LicenseFilter(val) {
+      appState.inputs.s3_img_license = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function setS3T2Ans(val) {
+      appState.inputs.s3_t2_ans = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage3Task2() {
+      if (appState.inputs.s3_img_license !== `reusable`) {
+        recordWrongAttempt(3, `t2`, `請先將上方圖片搜尋工具切換為「標示為允許再利用（創用 CC）」，看看哪些圖片真正可以使用！`);
+        return;
+      }
+      if (appState.inputs.s3_t2_ans !== `cite`) {
+        recordWrongAttempt(3, `t2`, `無浮水印不代表免費無版權！必須篩選「允許再利用」並標註資料來源才安全。`);
+        return;
+      }
+      completeTask(3, `t2`, 33, `正確無誤！篩選「允許再利用」並標示來源，是製作報告最安全的找圖方式！`);
+    }
+
+    function setS3Ethics(qKey, val) {
+      if (qKey === `q1`) appState.inputs.s3_q1 = val;
+      if (qKey === `q2`) appState.inputs.s3_q2 = val;
+      if (qKey === `q3`) appState.inputs.s3_q3 = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage3Task3() {
+      const inp = appState.inputs;
+      if (!inp.s3_q1 || !inp.s3_q2 || !inp.s3_q3) {
+        recordWrongAttempt(3, `t3`, `請完成全部三題的倫理判斷再送出裁決！`);
+        return;
+      }
+      if (inp.s3_q1 === `verify` && inp.s3_q2 === `illegal` && inp.s3_q3 === `credit`) {
+        completeTask(3, `t3`, 33, `正義裁決！網路資訊需查證正確性、嚴禁侵權販賣改作，引用合法授權內容時務必標註來源。`);
+      } else {
+        recordWrongAttempt(3, `t3`, `其中有幾題判斷違反資訊倫理原則喔！請再檢查「查證正確性」、「不侵權」與「標註來源」。`);
+      }
+    }
+
+    // =========================================================================
+    // 9. Stage 4: 數位寶庫探索
+    // =========================================================================
+    function renderStage4() {
+      const st = appState.stages[4];
+      const inp = appState.inputs;
+
+      const stillOptions = [`掛圖`, `海報`, `閃示卡`, `DVD 光碟`, `電子資料庫`];
+
+      return `
+        <article class="task-card task-wrapper ${st.tasks.t1 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 4-1｜圖書館六大媒體資源配對（34 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t1 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">圖書館不只有一本本的書！請將下列 6 項館藏與設施，配對到正確的資源類型：</p>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            ${MEDIA_ITEMS.map((item) => {
+              const chosen = inp.s4_match[item.id] || ``;
+              return `
+                <div class="match-row">
+                  <div>
+                    <div style="font-weight:700;">${item.label}</div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="s4-match-${item.id}">所屬資源類別</label>
+                    <select id="s4-match-${item.id}" class="select-box" onchange="setS4Match('${item.id}', this.value)">
+                      <option value="">-- 請選擇分類 --</option>
+                      ${MEDIA_CATEGORIES.map((cat) => `
+                        <option value="${cat}" ${chosen === cat ? `selected` : ``}>${cat}</option>
+                      `).join(``)}
+                    </select>
+                  </div>
+                </div>
+              `;
+            }).join(``)}
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage4Task1()">
+              <i data-lucide="layers"></i>
+              <span>檢查資源配對</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(4, `t1`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t2 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 4-2｜讀者需求診斷室（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t2 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">請根據不同讀者的年齡與需求，推薦最合適的圖書館資源服務：</p>
+
+          <div class="ink-well" style="display:grid; gap:var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="s4-q1">1. 小一弟弟識字量不足，或是高年級哥哥想練習外語聽力，最適合借用哪類資源？</label>
+              <select id="s4-q1" class="select-box" onchange="setS4Reader('q1', this.value)">
+                <option value="">-- 請選擇推薦資源 --</option>
+                <option value="av" ${inp.s4_q1 === `av` ? `selected` : ``}>視聽媒體（CD、VCD、DVD 提供豐富的聲音與影像閱讀）</option>
+                <option value="newspaper" ${inp.s4_q1 === `newspaper` ? `selected` : ``}>純文字報紙（每天出刊給讀者最新時事）</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s4-q2">2. 圖書館為什麼要採購「桌遊與玩具」這類立體資源？</label>
+              <select id="s4-q2" class="select-box" onchange="setS4Reader('q2', this.value)">
+                <option value="">-- 請選擇主要目的 --</option>
+                <option value="inclusive" ${inp.s4_q2 === `inclusive` ? `selected` : ``}>融合遊戲概念，讓親子、銀髮、身障及多重障礙者都能享受學習樂趣</option>
+                <option value="replace" ${inp.s4_q2 === `replace` ? `selected` : ``}>為了把圖書館改裝成商業電玩遊樂場</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage4Task2()">
+              <i data-lucide="heart-handshake"></i>
+              <span>送出館員推薦</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(4, `t2`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t3 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 4-3｜學校圖書館媒體尋寶（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t3 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            在學校圖書館的媒體陳列清單中，請勾選出屬於 <span class="highlight-flood">「非放映型靜畫資料」</span> 的 3 個項目：
+          </p>
+          <div class="chip-pool">
+            ${stillOptions.map((opt) => {
+              const active = inp.s4_still_picks.includes(opt);
+              return `
+                <button type="button" class="word-chip ${active ? `is-selected` : ``}" onclick="toggleS4Still('${opt}')">
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join(``)}
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage4Task3()">
+              <i data-lucide="image"></i>
+              <span>驗證靜畫資料清單</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(4, `t3`)}
+        </article>
+      `;
+    }
+
+    function setS4Match(id, val) {
+      appState.inputs.s4_match[id] = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage4Task1() {
+      const m = appState.inputs.s4_match;
+      const missing = MEDIA_ITEMS.some((it) => !m[it.id]);
+      if (missing) {
+        recordWrongAttempt(4, `t1`, `還有項目尚未選擇分類喔！請完成全部 6 項配對。`);
+        return;
+      }
+      const wrong = MEDIA_ITEMS.filter((it) => m[it.id] !== it.answer);
+      if (wrong.length === 0) {
+        completeTask(4, `t1`, 34, `全部答對！電子書與 AR/VR 屬於「電子資源」，CD/DVD 是「視聽媒體」，地球儀與桌遊則是「立體資源」！`);
+      } else {
+        const firstWrong = wrong[0];
+        recordWrongAttempt(4, `t1`, `「${firstWrong.label}」分類不對喔！提示：${firstWrong.hint}`);
+      }
+    }
+
+    function setS4Reader(key, val) {
+      if (key === `q1`) appState.inputs.s4_q1 = val;
+      if (key === `q2`) appState.inputs.s4_q2 = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage4Task2() {
+      if (!appState.inputs.s4_q1 || !appState.inputs.s4_q2) {
+        recordWrongAttempt(4, `t2`, `請先完成兩題讀者推薦選擇！`);
+        return;
+      }
+      if (appState.inputs.s4_q1 === `av` && appState.inputs.s4_q2 === `inclusive`) {
+        completeTask(4, `t2`, 33, `暖心館員認證！視聽媒體能幫助識字量不足與外語學習者；桌遊玩具則讓跨齡與身障讀者都能共融學習！`);
+      } else {
+        recordWrongAttempt(4, `t2`, `再想一想：哪一種資源具有聲音影像輔助？桌遊玩具又是為了哪類族群的共融學習？`);
+      }
+    }
+
+    function toggleS4Still(opt) {
+      const list = appState.inputs.s4_still_picks;
+      const idx = list.indexOf(opt);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(opt);
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage4Task3() {
+      const picks = appState.inputs.s4_still_picks;
+      const ok = picks.length === 3 && picks.includes(`掛圖`) && picks.includes(`海報`) && picks.includes(`閃示卡`);
+      if (ok) {
+        completeTask(4, `t3`, 33, `尋寶完成！掛圖、海報與閃示卡不需放映機與電源即可觀看，都屬於「非放映型靜畫資料」！`);
+      } else {
+        recordWrongAttempt(4, `t3`, `DVD 屬於視聽媒體、電子資料庫屬於電子資源；請改選不需機器放映的「掛圖、海報、閃示卡」！`);
+      }
+    }
+
+    // =========================================================================
+    // 10. Stage 5: 索書號與中文圖書分類法挑戰
+    // =========================================================================
+    function renderStage5() {
+      const st = appState.stages[5];
+      const inp = appState.inputs;
+
+      return `
+        <div class="ink-block-yellow" style="padding: var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <strong>《中文圖書分類法》十大類口訣速查卡</strong>
+            <button type="button" class="btn btn-outline" onclick="toggleS5CheatSheet()">
+              <span>${inp.s5_ccl_open ? `收合口訣表` : `展開口訣表`}</span>
+            </button>
+          </div>
+          ${inp.s5_ccl_open ? `
+            <div class="ccl-grid" style="margin-top: var(--space-md);">
+              ${CCL_CLASSES.map((c) => `
+                <div class="ccl-pill">
+                  <span class="ccl-code">${c.code} ${c.name}</span>
+                  <div style="font-weight:700;">${c.rhyme}</div>
+                  <div style="font-size:0.78rem; color:var(--on-surface-variant);">${c.desc}</div>
+                </div>
+              `).join(``)}
+            </div>
+          ` : ``}
+        </div>
+
+        <article class="task-card task-wrapper ${st.tasks.t1 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 5-1｜新書上架：中圖法十大類分類（34 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t1 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">請依據書籍的主題內容，為以下 5 本新書指派正確的《中文圖書分類法》大類：</p>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            ${CCL_BOOKS.map((book) => {
+              const chosen = inp.s5_books[book.id] || ``;
+              return `
+                <div class="match-row">
+                  <div>
+                    <div style="font-weight:800;">${book.title}</div>
+                    <div style="font-size:0.84rem; color:var(--on-surface-variant);">${book.clue}</div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="s5-book-${book.id}">分類大類</label>
+                    <select id="s5-book-${book.id}" class="select-box" onchange="setS5Book('${book.id}', this.value)">
+                      <option value="">-- 選擇分類號 --</option>
+                      ${CCL_CLASSES.map((c) => `
+                        <option value="${c.code}" ${chosen === c.code ? `selected` : ``}>${c.code} ${c.name}</option>
+                      `).join(``)}
+                    </select>
+                  </div>
+                </div>
+              `;
+            }).join(``)}
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage5Task1()">
+              <i data-lucide="book-marked"></i>
+              <span>完成新書編目上架</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(5, `t1`)}
+        </article>
+
+        <article class="task-card task-wrapper ${st.tasks.t2 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 5-2｜索書號結構解剖台（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t2 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">書背上的「索書號」決定了書本在書架上的精確座標。請觀察下方完整索書號範例，並將每個段落配對到正確名稱：</p>
+
+          <div class="spine-label" aria-label="索書號結構範例">
+            <div class="spine-token"><span>R</span><span class="spine-token-tag">區塊 ①</span></div>
+            <div class="spine-token"><span>569.833</span><span class="spine-token-tag">區塊 ②</span></div>
+            <div class="spine-token"><span>8654</span><span class="spine-token-tag">區塊 ③</span></div>
+            <div class="spine-token"><span>:2-4</span><span class="spine-token-tag">區塊 ④</span></div>
+            <div class="spine-token"><span>2006 v.8 c.2</span><span class="spine-token-tag">區塊 ⑤</span></div>
+          </div>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            ${CALL_NUMBER_PARTS.map((part, idx) => {
+              const chosen = inp.s5_call[part.token] || ``;
+              return `
+                <div class="match-row">
+                  <div>
+                    <span class="stamp" style="margin-right: var(--space-xs);">區塊 ${idx + 1}</span>
+                    <strong style="font-family:var(--font-mono);">${part.token}</strong>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="s5-call-${idx}">對應結構名稱</label>
+                    <select id="s5-call-${idx}" class="select-box" onchange="setS5Call('${part.token}', this.value)">
+                      <option value="">-- 請選擇結構名稱 --</option>
+                      ${CALL_NUMBER_PARTS.map((opt) => `
+                        <option value="${opt.label}" ${chosen === opt.label ? `selected` : ``}>${opt.label}</option>
+                      `).join(``)}
+                    </select>
+                  </div>
+                </div>
+              `;
+            }).join(``)}
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage5Task2()">
+              <i data-lucide="scan-line"></i>
+              <span>核對索書號解剖</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(5, `t2`)}
+        </article>
+
+        <article class="task-card ${st.tasks.t3 ? `task-done` : ``}">
+          <div class="task-header">
+            <span class="stamp">任務 5-3｜首尾五筆作者號與區分號實戰（33 分）</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;">${st.tasks.t3 ? `已完成 ✓` : `待挑戰`}</span>
+          </div>
+          <p class="task-prompt">
+            「首尾五筆檢字法」規則：<strong>1點(、)、2橫(一)、3直(丨)、4撇(丿)、5捺(丶)</strong>，作者時代碼 <strong>8＝民國</strong>，每個字取「首筆＋尾筆」之和。請破解下面兩道密碼：
+          </p>
+
+          <div class="ink-well" style="display:grid; gap:var(--space-md);">
+            <div>
+              <div style="font-weight:700; margin-bottom:var(--space-xs);">
+                A. 民國作家「林語堂」：林（橫2＋捺5＝7）、語（點1＋橫2＝3）、堂（直3＋橫2＝5）。加上民國時代碼，他的作者號是？
+              </div>
+              <div class="chip-pool">
+                ${[`8735`, `7358`, `8251`, `6735`].map((code) => `
+                  <button type="button" class="word-chip ${inp.s5_author_code === code ? `is-selected` : ``}" onclick="setS5Author('${code}')">
+                    <span style="font-family:var(--font-mono);">${code}</span>
+                  </button>
+                `).join(``)}
+              </div>
+            </div>
+
+            <div>
+              <div style="font-weight:700; margin-bottom:var(--space-xs);">
+                B. 同一個作者「松下幸之助」寫了三本同類勵志書（分類號 192.1，作者號 8335），第二本書要加上什麼符號作為「作品號」來區分？
+              </div>
+              <div class="option-grid">
+                <button type="button" class="option-btn ${inp.s5_work_sep === `dash` ? `is-chosen` : ``}" onclick="setS5Sep('dash')">
+                  <span>槓號（-2）→ 192.1 8335-2（區分同作者的不同作品）</span>
+                </button>
+                <button type="button" class="option-btn ${inp.s5_work_sep === `colon` ? `is-chosen` : ``}" onclick="setS5Sep('colon')">
+                  <span>冒號（:2）→ 192.1 8335:2（這其實是用來區分同號的不同作者）</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="checkStage5Task3()">
+              <i data-lucide="trophy"></i>
+              <span>破解最終編目密碼</span>
+            </button>
+          </div>
+          ${renderFeedbackBox(5, `t3`)}
+        </article>
+      `;
+    }
+
+    function toggleS5CheatSheet() {
+      appState.inputs.s5_ccl_open = !appState.inputs.s5_ccl_open;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function setS5Book(bookId, val) {
+      appState.inputs.s5_books[bookId] = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage5Task1() {
+      const b = appState.inputs.s5_books;
+      const missing = CCL_BOOKS.some((bk) => !b[bk.id]);
+      if (missing) {
+        recordWrongAttempt(5, `t1`, `請為全部 5 本新書選擇分類號再上架！`);
+        return;
+      }
+      const wrong = CCL_BOOKS.filter((bk) => b[bk.id] !== bk.answer);
+      if (wrong.length === 0) {
+        completeTask(5, `t1`, 34, `分類無誤！百科全書入 000 總類、心理學入 100 哲學類、動植物入 300 科學類、醫學入 400 應用科學類、古蹟史地入 600-700 史地類！`);
+      } else {
+        const w = wrong[0];
+        recordWrongAttempt(5, `t1`, `${w.title} 分類有誤喔！請參考線索「${w.clue}」並對照上方十大類口訣表。`);
+      }
+    }
+
+    function setS5Call(token, val) {
+      appState.inputs.s5_call[token] = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage5Task2() {
+      const c = appState.inputs.s5_call;
+      const missing = CALL_NUMBER_PARTS.some((p) => !c[p.token]);
+      if (missing) {
+        recordWrongAttempt(5, `t2`, `請完成全部 5 個索書號區塊的名稱配對！`);
+        return;
+      }
+      const wrong = CALL_NUMBER_PARTS.filter((p) => c[p.token] !== p.label);
+      if (wrong.length === 0) {
+        completeTask(5, `t2`, 33, `解剖成功！索書號由「特藏號 → 分類號 → 作者號 → 區分號 → 年代/冊次/部次號」組成，精準定位每一冊書！`);
+      } else {
+        const w = wrong[0];
+        recordWrongAttempt(5, `t2`, `區塊「${w.token}」配對不正確喔！提示：${w.desc}`);
+      }
+    }
+
+    function setS5Author(code) {
+      appState.inputs.s5_author_code = code;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function setS5Sep(val) {
+      appState.inputs.s5_work_sep = val;
+      persistState();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    function checkStage5Task3() {
+      const inp = appState.inputs;
+      if (!inp.s5_author_code || !inp.s5_work_sep) {
+        recordWrongAttempt(5, `t3`, `請同時回答 A 題作者號與 B 題區分號！`);
+        return;
+      }
+      if (inp.s5_author_code !== `8735`) {
+        recordWrongAttempt(5, `t3`, `A 題算錯囉！民國時代碼「8」放最前面，接著依序加上林(7)、語(3)、堂(5)，組合起來是 8735！`);
+        return;
+      }
+      if (inp.s5_work_sep !== `dash`) {
+        recordWrongAttempt(5, `t3`, `B 題選錯囉！冒號（:）是區分「不同作者」，同一作者的不同作品要用槓號（-）作為作品號！`);
+        return;
+      }
+      completeTask(5, `t3`, 33, `密碼完全破解！林語堂的首尾五筆作者號為 8735，同作者的不同作品則加上槓號「-2」作為作品號區分！`);
+    }
+
+    // =========================================================================
+    // 11. Master Render & Boot Sequence
+    // =========================================================================
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderHUD();
+      renderStageMap();
+      renderCertificate();
+      renderWorkspace();
+      refreshIcons();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            appState = mergeSavedState(saved);
+          }
+        }
+      } catch (err) {
+        appState = createInitialState();
+      }
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
